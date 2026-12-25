@@ -1,0 +1,329 @@
+{
+  "extName": {
+    "message": "Bookmarks Path Plox"
+  },
+  "extDescription": {
+    "message": "Muestra la ruta de carpetas donde está guardado el marcador de la página actual y permite buscar sus ramas. Solo lectura."
+  },
+  "actionTitle": {
+    "message": "Bookmarks Path Plox"
+  },
+  "sidebarTitle": {
+    "message": "Bookmarks Path Plox"
+  },
+  "revealCommand": {
+    "message": "Mostrar la etiqueta de ruta del marcador"
+  },
+  "optionsTitle": {
+    "message": "Bookmarks Path Plox · Ajustes"
+  },
+  "tagline": {
+    "message": "La ruta de tu marcador, donde tú decidas."
+  },
+  "positionTitle": {
+    "message": "Posición de la etiqueta"
+  },
+  "positionHint": {
+    "message": "Elige un preajuste o arrastra la etiqueta sobre cualquier página para dejarla donde quieras."
+  },
+  "previewCaption": {
+    "message": "Vista previa"
+  },
+  "previewPath": {
+    "message": "Barra › Proyectos"
+  },
+  "previewLeaf": {
+    "message": "Proyectos"
+  },
+  "customNote": {
+    "message": "Hay una posición personalizada guardada desde una página."
+  },
+  "restorePreset": {
+    "message": "Volver a $1"
+  },
+  "marginLabel": {
+    "message": "Margen respecto a los bordes"
+  },
+  "pathModeLabel": {
+    "message": "Qué mostrar de la ruta"
+  },
+  "pathModeFull": {
+    "message": "Ruta completa"
+  },
+  "pathModeLeaf": {
+    "message": "Solo carpeta final"
+  },
+  "pathModeHint": {
+    "message": "Si el marcador está en varias carpetas, se muestra una línea por cada una."
+  },
+  "omitRootLabel": {
+    "message": "Omitir carpeta raíz (nivel 1)"
+  },
+  "omitRootHint": {
+    "message": "Muestra «Proyectos › 2026» en vez de «Bookmarks Toolbar › Proyectos › 2026». No sustituye el nombre real por «/»: la ruta completa sigue en el tooltip y en el panel de ramas."
+  },
+  "autoHideLabel": {
+    "message": "Autoocultar por inactividad"
+  },
+  "autoHideHint": {
+    "message": "Se desvanece sin interacción; vuelve al mover el ratón o cambiar de página."
+  },
+  "autoHideDelayLabel": {
+    "message": "Ocultar tras"
+  },
+  "seconds": {
+    "message": "$1 s"
+  },
+  "pixels": {
+    "message": "$1 px"
+  },
+  "dockedLabel": {
+    "message": "Modo dock (pestaña en el borde)"
+  },
+  "dockedHint": {
+    "message": "Contrae la etiqueta a una pestaña fina; se despliega al pasar el ratón o hacer clic. No se aplica autoocultado en este modo."
+  },
+  "permissionsTitle": {
+    "message": "Permisos utilizados y por qué"
+  },
+  "readOnlyGuarantee": {
+    "message": "La extensión solo puede leer tus marcadores: nunca crea, mueve, renombra ni borra nada, y no altera el orden en que se guardan."
+  },
+  "permBookmarksTitle": {
+    "message": "Leer marcadores"
+  },
+  "permBookmarksBody": {
+    "message": "Solo para averiguar la carpeta de la página abierta y alimentar el panel de búsqueda. Nunca crea, mueve, renombra ni elimina marcadores ni carpetas."
+  },
+  "permStorageTitle": {
+    "message": "Guardar ajustes"
+  },
+  "permStorageBody": {
+    "message": "Recuerda la posición, el detalle de la ruta y las preferencias de visibilidad."
+  },
+  "permHostsTitle": {
+    "message": "Acceso a sitios web"
+  },
+  "permHostsBody": {
+    "message": "Imprescindible para dibujar la etiqueta sobre las páginas. No lee ni modifica su contenido."
+  },
+  "resetTitle": {
+    "message": "Valores predeterminados"
+  },
+  "resetHint": {
+    "message": "Vuelve a la posición inicial, la ruta completa y la visibilidad por defecto."
+  },
+  "resetButton": {
+    "message": "Restablecer"
+  },
+  "resetConfirmText": {
+    "message": "¿Restablecer todos los ajustes? Se perderá la posición personalizada guardada."
+  },
+  "resetCancel": {
+    "message": "Cancelar"
+  },
+  "resetConfirm": {
+    "message": "Confirmar"
+  },
+  "languageLabel": {
+    "message": "Idioma"
+  },
+  "languageAuto": {
+    "message": "Automático (idioma de Firefox)"
+  },
+  "languageEs": {
+    "message": "Español"
+  },
+  "languageEn": {
+    "message": "English"
+  },
+  "presetTopLeft": {
+    "message": "Arriba a la izquierda"
+  },
+  "presetTopCenter": {
+    "message": "Arriba al centro"
+  },
+  "presetTopRight": {
+    "message": "Arriba a la derecha"
+  },
+  "presetMiddleLeft": {
+    "message": "Centro a la izquierda"
+  },
+  "presetMiddleCenter": {
+    "message": "Centro"
+  },
+  "presetMiddleRight": {
+    "message": "Centro a la derecha"
+  },
+  "presetBottomLeft": {
+    "message": "Abajo a la izquierda"
+  },
+  "presetBottomCenter": {
+    "message": "Abajo al centro"
+  },
+  "presetBottomRight": {
+    "message": "Abajo a la derecha"
+  },
+  "sidebarPageTitle": {
+    "message": "Bookmarks Path Plox · Ramas"
+  },
+  "sidebarSub": {
+    "message": "Ramas y búsqueda · solo lectura"
+  },
+  "searchPlaceholder": {
+    "message": "Buscar título, URL o carpeta…"
+  },
+  "searchLabel": {
+    "message": "Buscar marcadores"
+  },
+  "clearSearch": {
+    "message": "Limpiar búsqueda"
+  },
+  "openOptions": {
+    "message": "Abrir ajustes"
+  },
+  "viewLabel": {
+    "message": "Vista"
+  },
+  "viewAria": {
+    "message": "Forma de mostrar las rutas"
+  },
+  "viewTree": {
+    "message": "Árbol"
+  },
+  "viewList": {
+    "message": "Lista"
+  },
+  "statusLoading": {
+    "message": "Cargando…"
+  },
+  "statusSearching": {
+    "message": "Buscando…"
+  },
+  "statusRoots": {
+    "message": "$1 marcadores · $2 raíces"
+  },
+  "statusResultsOne": {
+    "message": "$1 resultado"
+  },
+  "statusResultsMany": {
+    "message": "$1 resultados"
+  },
+  "statusTruncated": {
+    "message": "Mostrando $1 de $2 resultados · afina la búsqueda"
+  },
+  "statusBranch": {
+    "message": "Ruta abierta desde la etiqueta · $1 niveles"
+  },
+  "statusFolderCounts": {
+    "message": "$1 carpetas · $2 marcadores"
+  },
+  "emptyNoResults": {
+    "message": "Sin coincidencias"
+  },
+  "emptyNoBookmarks": {
+    "message": "No hay marcadores todavía."
+  },
+  "emptyFolder": {
+    "message": "Carpeta vacía"
+  },
+  "depthLimitTitle": {
+    "message": "Nivel $1: la indentación está limitada"
+  },
+  "levelCount": {
+    "message": "$1 niv."
+  },
+  "listBack": {
+    "message": "↑ Subir"
+  },
+  "indexError": {
+    "message": "No se pudo consultar el índice."
+  },
+  "folderError": {
+    "message": "Bookmarks Path Plox: no se pudo abrir la carpeta"
+  },
+  "untitled": {
+    "message": "Sin título"
+  },
+  "openFolder": {
+    "message": "Abrir $1"
+  },
+  "popupTitle": {
+    "message": "Ruta del marcador"
+  },
+  "popupOpenSidebar": {
+    "message": "Buscar en ramas"
+  },
+  "popupOpenOptions": {
+    "message": "Ajustes de posición"
+  },
+  "popupUnsupported": {
+    "message": "La etiqueta solo se muestra en páginas http y https."
+  },
+  "popupNotBookmarked": {
+    "message": "Esta página no está guardada en marcadores."
+  },
+  "popupError": {
+    "message": "No se pudo consultar la ruta en este momento."
+  },
+  "badgeAria": {
+    "message": "Ruta del marcador"
+  },
+  "badgeAriaPaths": {
+    "message": "Ruta del marcador: $1"
+  },
+  "badgeShow": {
+    "message": "Mostrar ruta del marcador"
+  },
+  "badgeHide": {
+    "message": "Ocultar ruta del marcador"
+  },
+  "segmentTitle": {
+    "message": "Abrir rama «$1»"
+  },
+  "drawerAria": {
+    "message": "Rama de marcadores"
+  },
+  "drawerClose": {
+    "message": "Cerrar panel de rama"
+  },
+  "copyLink": {
+    "message": "Copiar enlace"
+  },
+  "copyLinkOf": {
+    "message": "Copiar enlace de $1"
+  },
+  "copied": {
+    "message": "Enlace copiado"
+  },
+  "fallbackRoot": {
+    "message": "Marcadores"
+  },
+  "bgReindexError": {
+    "message": "Bookmarks Path Plox: no se pudo reindexar"
+  },
+  "bgIndexInitError": {
+    "message": "Bookmarks Path Plox: error al construir el índice inicial"
+  },
+  "checkUpdates": {
+    "message": "Buscar actualizaciones"
+  },
+  "updatesManaged": {
+    "message": "Las actualizaciones las gestiona Firefox"
+  },
+  "updateAvailable": {
+    "message": "Actualización disponible"
+  },
+  "updateNone": {
+    "message": "Estás al día"
+  },
+  "updateCheckFailed": {
+    "message": "No se pudo comprobar"
+  },
+  "readOnlyBadge": {
+    "message": "Solo lectura"
+  },
+  "openRepo": {
+    "message": "Repositorio en GitHub"
+  }
+}

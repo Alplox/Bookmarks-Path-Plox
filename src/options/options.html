@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="optionsTitle">Bookmarks Path Plox · Ajustes</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main class="page">
+      <header class="header">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M3.5 7.25A1.75 1.75 0 0 1 5.25 5.5h3.9l1.9 2h7.7A1.75 1.75 0 0 1 20.5 9.25v7.5a1.75 1.75 0 0 1-1.75 1.75h-13.5A1.75 1.75 0 0 1 3.5 16.75z" />
+            </svg>
+          </span>
+          <div>
+            <h1 data-i18n="extName">Bookmarks Path Plox</h1>
+            <p class="tagline" data-i18n="tagline">La ruta de tu marcador, donde tú decidas.</p>
+          </div>
+        </div>
+        <button type="button" class="badge badge-version" id="version-badge" aria-live="polite" title="v0.1.0">v0.1.0</button>
+      </header>
+
+      <section class="panel panel-compact" aria-labelledby="language-title">
+        <div class="locale-row">
+          <label for="locale-select" id="language-title" data-i18n="languageLabel">Idioma</label>
+          <select id="locale-select" data-i18n-aria="languageLabel">
+            <option value="auto" data-i18n="languageAuto">Automático (idioma de Firefox)</option>
+            <option value="es" data-i18n="languageEs">Español</option>
+            <option value="en" data-i18n="languageEn">English</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="position-title">
+        <h2 id="position-title" data-i18n="positionTitle">Posición de la etiqueta</h2>
+        <p class="hint" data-i18n="positionHint">Elige un preajuste o arrastra la etiqueta sobre cualquier página para dejarla donde quieras.</p>
+
+        <div class="picker-layout">
+          <div class="grid" role="radiogroup" data-i18n-aria="positionTitle" id="position-grid"></div>
+          <div class="preview">
+            <div class="preview-viewport" id="preview-viewport">
+              <div class="preview-chip" id="preview-chip">Barra › Proyectos</div>
+            </div>
+            <span class="preview-caption" data-i18n="previewCaption">Vista previa</span>
+          </div>
+        </div>
+
+        <div class="custom-note" id="custom-note" hidden>
+          <p data-i18n="customNote">Hay una posición personalizada guardada desde una página.</p>
+          <button type="button" class="btn btn-quiet" id="restore-preset">Volver al preajuste</button>
+        </div>
+
+        <div class="field">
+          <label for="margin"><span data-i18n="marginLabel">Margen respecto a los bordes</span> <output id="margin-value" for="margin">12 px</output></label>
+          <input type="range" id="margin" min="0" max="48" step="2" value="12">
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field field-first">
+          <span class="field-label" id="path-mode-label" data-i18n="pathModeLabel">Qué mostrar de la ruta</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="path-mode-label" id="path-mode">
+            <button type="button" role="radio" aria-checked="true" data-mode="full" data-i18n="pathModeFull">Ruta completa</button>
+            <button type="button" role="radio" aria-checked="false" data-mode="leaf" data-i18n="pathModeLeaf">Solo carpeta final</button>
+          </div>
+          <p class="subhint" data-i18n="pathModeHint">Si el marcador está en varias carpetas, se muestra una línea por cada una.</p>
+        </div>
+
+        <label class="switch-row switch-spaced" for="omit-root">
+          <span class="switch-copy">
+            <strong data-i18n="omitRootLabel">Omitir carpeta raíz (nivel 1)</strong>
+            <span data-i18n="omitRootHint">Muestra «Proyectos › 2026» en vez de «Bookmarks Toolbar › Proyectos › 2026». No sustituye el nombre real por «/»: la ruta completa sigue en el tooltip y en el panel de ramas.</span>
+          </span>
+          <input type="checkbox" role="switch" id="omit-root">
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        </label>
+
+        <div class="divider"></div>
+
+        <label class="switch-row" for="auto-hide">
+          <span class="switch-copy">
+            <strong data-i18n="autoHideLabel">Autoocultar por inactividad</strong>
+            <span data-i18n="autoHideHint">Se desvanece sin interacción; vuelve al mover el ratón o cambiar de página.</span>
+          </span>
+          <input type="checkbox" role="switch" id="auto-hide">
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        </label>
+
+        <div class="field nested" id="auto-hide-delay-field" hidden>
+          <label for="auto-hide-delay"><span data-i18n="autoHideDelayLabel">Ocultar tras</span> <output id="auto-hide-delay-value" for="auto-hide-delay">5 s</output></label>
+          <input type="range" id="auto-hide-delay" min="2" max="30" step="1" value="5">
+        </div>
+
+        <div class="divider"></div>
+
+        <label class="switch-row" for="docked">
+          <span class="switch-copy">
+            <strong data-i18n="dockedLabel">Modo dock (pestaña en el borde)</strong>
+            <span data-i18n="dockedHint">Contrae la etiqueta a una pestaña fina; se despliega al pasar el ratón o hacer clic. No se aplica autoocultado en este modo.</span>
+          </span>
+          <input type="checkbox" role="switch" id="docked">
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        </label>
+      </section>
+
+      <section class="panel" aria-labelledby="permissions-title">
+        <h2 id="permissions-title" data-i18n="permissionsTitle">Permisos utilizados y por qué</h2>
+        <p class="perm-note" data-i18n="readOnlyGuarantee">La extensión solo puede leer tus marcadores: nunca crea, mueve, renombra ni borra nada, y no altera el orden en que se guardan.</p>
+        <ul class="perm-list">
+          <li>
+            <strong data-i18n="permBookmarksTitle">Leer marcadores</strong>
+            <span data-i18n="permBookmarksBody">Solo para averiguar la carpeta de la página abierta y alimentar el panel de búsqueda. Nunca crea, mueve, renombra ni elimina marcadores ni carpetas.</span>
+          </li>
+          <li>
+            <strong data-i18n="permStorageTitle">Guardar ajustes</strong>
+            <span data-i18n="permStorageBody">Recuerda la posición, el detalle de la ruta y las preferencias de visibilidad.</span>
+          </li>
+          <li>
+            <strong data-i18n="permHostsTitle">Acceso a sitios web</strong>
+            <span data-i18n="permHostsBody">Imprescindible para dibujar la etiqueta sobre las páginas. No lee ni modifica su contenido.</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel panel-compact" aria-labelledby="reset-title">
+        <div class="reset-row" id="reset-row">
+          <div>
+            <h2 id="reset-title" data-i18n="resetTitle">Valores predeterminados</h2>
+            <p class="hint" data-i18n="resetHint">Vuelve a la posición inicial, la ruta completa y la visibilidad por defecto.</p>
+          </div>
+          <button type="button" class="btn" id="reset-settings" data-i18n="resetButton">Restablecer</button>
+        </div>
+        <div class="confirm-row" id="reset-confirm" hidden>
+          <p data-i18n="resetConfirmText">¿Restablecer todos los ajustes? Se perderá la posición personalizada guardada.</p>
+          <div class="confirm-actions">
+            <button type="button" class="btn btn-quiet" id="reset-cancel" data-i18n="resetCancel">Cancelar</button>
+            <button type="button" class="btn btn-danger" id="reset-accept" data-i18n="resetConfirm">Confirmar</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="options-footer">
+        <a class="repo-link" href="https://github.com/Alplox/Bookmarks-Path-Plox" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
+          </svg>
+          <span data-i18n="openRepo">Repositorio en GitHub</span>
+        </a>
+      </footer>
+    </main>
+
+    <script src="../locales.js"></script>
+    <script src="../i18n.js"></script>
+    <script src="../settings.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

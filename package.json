@@ -1,0 +1,14 @@
+{
+  "name": "bookmarks-path-plox",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "packageManager": "pnpm@11.20.0",
+  "description": "Extensión de Firefox de solo lectura que muestra la ruta de carpetas del marcador de la página actual.",
+  "scripts": {
+    "build:locales": "node tools/build-locales.mjs",
+    "build:xpi": "node tools/build-xpi.mjs",
+    "test": "node --test tests"
+  }
+}
