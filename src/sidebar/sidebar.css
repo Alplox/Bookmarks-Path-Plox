@@ -271,6 +271,11 @@ details.branch > .branch-body.is-flush { padding-left: 0; border-left: 0; margin
 }
 
 .bm-row:hover { background: var(--wash); }
+.bm-row.is-active { background: oklch(0.55 0.14 55 / 0.1); }
+.bm-row.is-active .bm-title { color: var(--accent); font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  .bm-row.is-active { background: oklch(0.74 0.12 60 / 0.14); }
+}
 
 .bm-row-main {
   display: flex;

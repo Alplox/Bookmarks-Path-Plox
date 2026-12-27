@@ -356,6 +356,9 @@
       transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1);
     }
     .bp-drawer-row:hover { background: oklch(0.5 0.02 70 / 0.09); }
+    .bp-drawer-row.is-active { background: oklch(0.55 0.14 55 / 0.1); }
+    .bp-drawer-row.is-active .bp-drawer-item { color: oklch(0.45 0.1 55); font-weight: 600; }
+    .bp-drawer-item.is-path-active { color: oklch(0.45 0.1 55); font-weight: 600; background: oklch(0.55 0.14 55 / 0.1); }
     .bp-drawer-item {
       display: flex;
       align-items: center;
@@ -457,6 +460,10 @@
       .bp-drawer-head, .bp-drawer-crumb { border-bottom-color: oklch(1 0 0 / 0.1); }
       .bp-drawer-close, .bp-drawer-count, .bp-drawer-empty, .bp-drawer-crumb { color: oklch(0.7 0.012 80); }
       .bp-drawer-row:hover { background: oklch(1 0 0 / 0.07); }
+      .bp-drawer-row.is-active { background: oklch(0.74 0.12 60 / 0.14); }
+      .bp-drawer-row.is-active .bp-drawer-item,
+      .bp-drawer-item.is-path-active { color: oklch(0.82 0.1 70); }
+      .bp-drawer-item.is-path-active { background: oklch(0.74 0.12 60 / 0.14); }
       .bp-drawer-copy { color: oklch(0.7 0.012 80); }
       .bp-drawer-copy.is-copied { color: oklch(0.74 0.12 60); }
       .bp-revive::before { background: oklch(0.74 0.12 60 / 0.65); }
@@ -666,6 +673,18 @@
     drawer.style.top = `${Math.round(top)}px`;
   };
 
+  const normalizeUrl = (url) => {
+    if (typeof url !== "string" || !url) return "";
+    try {
+      const parsed = new URL(url);
+      parsed.hash = "";
+      if (parsed.pathname.length > 1) parsed.pathname = parsed.pathname.replace(/\/+$/, "");
+      return parsed.href;
+    } catch {
+      return "";
+    }
+  };
+
   const createDrawerGlyph = (markup) => {
     const span = document.createElement("span");
     span.className = "bp-icon";
@@ -695,9 +714,9 @@
     return copied;
   };
 
-  const createDrawerBookmarkRow = (item) => {
+  const createDrawerBookmarkRow = (item, isActive = false) => {
     const row = document.createElement("div");
-    row.className = "bp-drawer-row";
+    row.className = `bp-drawer-row${isActive ? " is-active" : ""}`;
 
     const link = document.createElement("a");
     link.className = "bp-drawer-item";
@@ -705,6 +724,7 @@
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.title = item.url || "";
+    if (isActive) link.setAttribute("aria-current", "true");
     const label = document.createElement("span");
     label.className = "bp-drawer-item-text";
     label.textContent = item.title || item.url || t("untitled");
@@ -745,6 +765,9 @@
     if (!folder) return;
     currentDrawerFolderId = folderId;
 
+    const activeUrl = normalizeUrl(location.href);
+    const activeFolderIds = new Set(currentPaths.flatMap((entry) => entry.folderIds ?? []));
+
     drawerTitle.textContent = folder.title;
     const crumbFragment = document.createDocumentFragment();
     chain.forEach((item, index) => {
@@ -764,10 +787,13 @@
     drawerCrumb.replaceChildren(crumbFragment);
 
     const fragment = document.createDocumentFragment();
+    let activeRow = null;
     for (const child of folder.folders) {
+      const isPathActive = activeFolderIds.has(child.id);
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "bp-drawer-item";
+      button.className = `bp-drawer-item${isPathActive ? " is-path-active" : ""}`;
+      if (isPathActive) button.setAttribute("aria-current", "location");
       const label = document.createElement("span");
       label.className = "bp-drawer-item-text";
       label.textContent = child.title;
@@ -779,7 +805,10 @@
       fragment.append(button);
     }
     for (const item of folder.bookmarks) {
-      fragment.append(createDrawerBookmarkRow(item));
+      const isActive = activeUrl !== "" && normalizeUrl(item.url) === activeUrl;
+      const row = createDrawerBookmarkRow(item, isActive);
+      if (isActive) activeRow = row;
+      fragment.append(row);
     }
     if (!fragment.childNodes.length) {
       const empty = document.createElement("p");
@@ -788,6 +817,11 @@
       fragment.append(empty);
     }
     drawerBody.replaceChildren(fragment);
+    if (activeRow) {
+      requestAnimationFrame(() => {
+        activeRow.scrollIntoView({ block: "nearest" });
+      });
+    }
     positionDrawer();
   };
 
@@ -806,7 +840,9 @@
     try {
       await loadDrawerFolder(folderId);
       // If the sidebar is already open, sync the same branch there too.
-      browser.runtime.sendMessage({ type: "OPEN_BRANCH", folderId }).catch(() => {});
+      browser.runtime
+        .sendMessage({ type: "OPEN_BRANCH", folderId, url: location.href })
+        .catch(() => {});
     } catch (error) {
       closeDrawer();
       console.error("Bookmarks Path Plox: could not open branch", error);

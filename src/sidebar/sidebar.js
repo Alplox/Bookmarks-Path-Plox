@@ -21,7 +21,20 @@
   let listFolderId = null;
   let pendingChain = null;
   let targetFolderId = null;
+  let activeUrl = "";
   const loadedFolders = new Set();
+
+  const normalizeUrl = (url) => {
+    if (typeof url !== "string" || !url) return "";
+    try {
+      const parsed = new URL(url);
+      parsed.hash = "";
+      if (parsed.pathname.length > 1) parsed.pathname = parsed.pathname.replace(/\/+$/, "");
+      return parsed.href;
+    } catch {
+      return "";
+    }
+  };
 
   const FOLDER_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.25A1.75 1.75 0 0 1 5.25 5.5h3.9l1.9 2h7.7A1.75 1.75 0 0 1 20.5 9.25v7.5a1.75 1.75 0 0 1-1.75 1.75h-13.5A1.75 1.75 0 0 1 3.5 16.75z"/></svg>`;
   const COPY_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>`;
@@ -127,11 +140,14 @@
 
   const createBookmarkRow = (item) => {
     const row = document.createElement("div");
-    row.className = "bm-row";
+    const isActive = activeUrl !== "" && normalizeUrl(item.url) === activeUrl;
+    row.className = `bm-row${isActive ? " is-active" : ""}`;
 
     const main = document.createElement("div");
     main.className = "bm-row-main";
-    main.append(createBookmarkLink(item));
+    const link = createBookmarkLink(item);
+    if (isActive) link.setAttribute("aria-current", "true");
+    main.append(link);
 
     if (item.url) {
       const copy = document.createElement("button");
@@ -274,9 +290,11 @@
         fragment.childNodes.length ? fragment : createMessage(t("emptyFolder")),
       );
       for (const details of toOpen) details.open = true;
-      if (toScroll) {
+      const activeRow = container.querySelector(".bm-row.is-active");
+      const scrollTarget = activeRow ?? toScroll;
+      if (scrollTarget) {
         requestAnimationFrame(() =>
-          toScroll.scrollIntoView({ block: "center", behavior: "smooth" }),
+          scrollTarget.scrollIntoView({ block: "center", behavior: "smooth" }),
         );
       }
     } catch (error) {
@@ -531,7 +549,11 @@
       run();
     }
     if (message?.type === "SHOW_BRANCH" && message.folderId) {
-      setViewMode("tree");
+      activeUrl = normalizeUrl(message.url || "");
+      viewMode = "tree";
+      syncViewButtons();
+      browser.storage.local.set({ [VIEW_KEY]: viewMode }).catch(() => {});
+      listFolderId = null;
       const id = ++requestId;
       showBranch(message.folderId, id).catch(console.error);
     }

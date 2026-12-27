@@ -143,7 +143,11 @@ browser.runtime.onMessage.addListener(async (message) => {
     }
     case "OPEN_BRANCH": {
       await browser.runtime
-        .sendMessage({ type: "SHOW_BRANCH", folderId: message.folderId })
+        .sendMessage({
+          type: "SHOW_BRANCH",
+          folderId: message.folderId,
+          url: message.url || "",
+        })
         .catch(() => {});
       return { type: "OPENED" };
     }

@@ -13,7 +13,7 @@ Extensión de Firefox **Manifest V3**, **solo lectura**, que muestra la ruta de 
 - **Stack**: JavaScript estándar (ES modules en fondo, scripts clásicos en content/options/sidebar/popup), CSS nativo, sin dependencias runtime.
 - **Gestor**: `pnpm` (`packageManager: pnpm@11.20.0`, `pnpm-lock.yaml`). Comandos: `pnpm install`, `pnpm test` (`node --test tests`).
 - **Licencia**: `AGPL-3.0-only` (`LICENSE` con texto íntegro).
-- **Versión actual**: `0.1.0` (sincronizada entre `manifest.json` y `package.json`; súbela al hacer cambios visibles para forzar recarga en pruebas temporales).
+- **Versión actual**: `0.1.1` (sincronizada entre `manifest.json` y `package.json`; súbela al hacer cambios visibles para forzar recarga en pruebas temporales).
 - **ID provisional**: `bookmarks-path-plox@alplox.local` en `browser_specific_settings.gecko` (cambiar antes de publicar en AMO).
 - **Decisión de manifiesto**: **solo MV3**. En Firefox, MV3 usa event pages (`background.scripts`), no service worker, así que no hay pérdida funcional frente a MV2; el usuario descartó mantener una variante MV2 paralela.
 
@@ -121,10 +121,10 @@ Claves independientes: `bpSidebarView: "tree" | "list"`, `bpLocale: "auto" | "es
 | `GET_ROOTS` | `{ type: "ROOTS", roots: [{ id, title, totalCount }] }` | sidebar |
 | `GET_FOLDER { id }` | `{ type: "FOLDER", folder: { id, title, path, folders, bookmarks } }` | sidebar y panel de rama |
 | `GET_FOLDER_CHAIN { folderId }` | `{ type: "FOLDER_CHAIN", chain: [{ id, title, totalCount }] }` | panel de rama / `SHOW_BRANCH` |
-| `OPEN_BRANCH { folderId }` | `{ type: "OPENED" }` | sincroniza sidebar si está abierto (no abre `sidebarAction`) |
+| `OPEN_BRANCH { folderId, url? }` | `{ type: "OPENED" }` | sincroniza sidebar si está abierto (no abre `sidebarAction`); `url` opcional indica la página activa a destacar |
 | `REVEAL_PATH` | — | broadcast desde `BP_REVEAL_PATH` (`Alt+Shift+P`) → `wake()` |
 | `PATHS_INVALIDATED` | — | broadcast al cambiar marcadores → etiqueta y sidebar se refrescan |
-| `SHOW_BRANCH { folderId }` | — | background → sidebar: cambia a Árbol y expande esa rama |
+| `SHOW_BRANCH { folderId, url? }` | — | background → sidebar: cambia a Árbol, expande esa rama y destaca el marcador activo (`url`) |
 
 ---
 
@@ -136,8 +136,8 @@ Claves independientes: `bpSidebarView: "tree" | "list"`, `bpLocale: "auto" | "es
 4. **Barra de reactivación (`.bp-revive`)**: al ocultarse, deja una barra fina de 3 px en el borde más cercano con hit area 44×44 px (`positionRevive`). `pointerenter` y `click/tap` llaman `reviveCard()`; `revivedAt` evita que ese toque contraiga la tarjeta. Esencial en móvil (sin hover).
 5. **`omitRoot` recorta el primer segmento siempre que está activo**, sin `length > 1`: si el marcador está directamente en una raíz, no queda texto de nivel 1, solo el icono de carpeta clicable con `title`/tooltip con la ruta real. **Nunca sustituir el nombre de la raíz por «/»** (técnicamente falso, decisión del usuario).
 6. **Etiqueta multi-ruta**: `renderPaths` pintaba antes strings; ahora `normalizeEntry` acepta `{pathText, path, folderIds}`. `popup.js` debe extraer `entry.pathText` o muestra `[object Object]` (test funcional incluido).
-7. **Panel de rama**: enlaces nativos `<a target="_blank">` + botón de copia con `copyText` (clipboard API + respaldo textarea en `document.documentElement` y `execCommand('copy')`, no dentro del Shadow DOM).
-8. **Sidebar**: no repetir la ruta bajo cada marcador (la jerarquía se lee por indentación). Vista Árbol mantiene las raíces reales; `omitRoot` solo afecta a la ruta abreviada de la vista Lista y a la etiqueta flotante.
+7. **Panel de rama**: enlaces nativos `<a target="_blank">` + botón de copia con `copyText` (clipboard API + respaldo textarea en `document.documentElement` y `execCommand('copy')`, no dentro del Shadow DOM). Al abrir una carpeta, destaca el marcador de la página activa (`normalizeUrl(location.href)`) con `is-active`/`aria-current="true"` y hace `scrollIntoView({ block: "nearest" })`; las subcarpetas que están en la ruta del marcador activo se marcan con `is-path-active`/`aria-current="location"`.
+8. **Sidebar**: no repetir la ruta bajo cada marcador (la jerarquía se lee por indentación). Vista Árbol mantiene las raíces reales; `omitRoot` solo afecta a la ruta abreviada de la vista Lista y a la etiqueta flotante. Cuando recibe `SHOW_BRANCH` con `url`, destaca el marcador activo (`.bm-row.is-active`) y lo lleva a la vista al cargar la carpeta destino.
 9. **Restablecer** limpia `bpSettings`, `bpSidebarView` y `bpLocale`.
 10. **Una sola tarjeta por página**: `content.js` guarda `globalThis.__bookmarksPathPloxLoaded` y elimina un `#bookmarks-path-plox-host` previo antes de crear el nuevo. Evita tarjetas duplicadas cuando Firefox reinyecta el content script en pestañas abiertas tras recargar la extensión temporal.
 
