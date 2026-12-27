@@ -70,7 +70,7 @@ test("runtime source contains no network egress or remote-code patterns", () => 
     { name: "dynamic remote import", re: /\bimport\s*\(\s*["'`]https?:/ },
     { name: "eval", re: /\beval\s*\(/ },
     { name: "new Function", re: /\bnew Function\s*\(/ },
-    { name: "remote URL literal", re: /["'`]https?:\/\// },
+    { name: "remote URL literal", re: /["'`]https?:\/\/(?!www\.w3\.org\/2000\/svg["'`])/ },
     { name: "chrome namespace", re: /\bchrome\./ },
     { name: "sensitive browser API", re: /\bbrowser\.(scripting|permissions|downloads|webRequest|history|cookies|management|identity)\b/ },
   ];

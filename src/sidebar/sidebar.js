@@ -41,7 +41,10 @@
   const CHECK_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>`;
 
   const parseSvg = (markup) => {
-    const doc = new DOMParser().parseFromString(markup, "image/svg+xml");
+    const svgMarkup = markup.includes("xmlns=")
+      ? markup
+      : markup.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
+    const doc = new DOMParser().parseFromString(svgMarkup, "image/svg+xml");
     return document.importNode(doc.documentElement, true);
   };
 

@@ -483,6 +483,14 @@
   const style = document.createElement("style");
   style.textContent = STYLES;
 
+  const parseSvg = (markup) => {
+    const svgMarkup = markup.includes("xmlns=")
+      ? markup
+      : markup.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
+    const doc = new DOMParser().parseFromString(svgMarkup, "image/svg+xml");
+    return document.importNode(doc.documentElement, true);
+  };
+
   const card = document.createElement("div");
   card.className = "bp-card is-empty";
   card.setAttribute("role", "button");
@@ -683,11 +691,6 @@
     } catch {
       return "";
     }
-  };
-
-  const parseSvg = (markup) => {
-    const doc = new DOMParser().parseFromString(markup, "image/svg+xml");
-    return document.importNode(doc.documentElement, true);
   };
 
   const createDrawerGlyph = (markup) => {

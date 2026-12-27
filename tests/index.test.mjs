@@ -189,6 +189,18 @@ test("background does not invoke write APIs and does not request extra permissio
   assert.ok(read("src/options/options.js").includes('bpSidebarView'));
 });
 
+test("content script declares the SVG parser before constructing the badge", () => {
+  const content = read("src/content.js");
+  const parserDeclaration = content.indexOf("const parseSvg =");
+  const firstParserUse = content.indexOf("parseSvg(FOLDER_ICON)");
+  assert.ok(parserDeclaration >= 0);
+  assert.ok(firstParserUse >= 0);
+  assert.ok(
+    parserDeclaration < firstParserUse,
+    "parseSvg must be initialized before the badge calls it",
+  );
+});
+
 test("popup renders the path as text, not [object Object]", async () => {
   const elements = new Map();
   const makeElement = () => ({

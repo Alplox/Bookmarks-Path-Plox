@@ -13,7 +13,7 @@ Extensión de Firefox **Manifest V3**, **solo lectura**, que muestra la ruta de 
 - **Stack**: JavaScript estándar (ES modules en fondo, scripts clásicos en content/options/sidebar/popup), CSS nativo, sin dependencias runtime.
 - **Gestor**: `pnpm` (`packageManager: pnpm@11.20.0`, `pnpm-lock.yaml`). Comandos: `pnpm install`, `pnpm test` (`node --test "tests/*.test.mjs"`).
 - **Licencia**: `AGPL-3.0-only` (`LICENSE` con texto íntegro).
-- **Versión actual**: `0.1.1` (sincronizada entre `manifest.json` y `package.json`; súbela al hacer cambios visibles para forzar recarga en pruebas temporales).
+- **Versión actual**: `0.1.2` (sincronizada entre `manifest.json` y `package.json`; súbela al hacer cambios visibles para forzar recarga en pruebas temporales).
 - **ID provisional**: `bookmarks-path-plox@alplox.local` en `browser_specific_settings.gecko` (cambiar antes de publicar en AMO; debe quedar estable al publicarse).
 - **Distribución prevista**: AMO (listada). AMO gestiona firma y actualizaciones; no usar `update_url` self-hosted.
 - **Decisión de manifiesto**: **solo MV3**. En Firefox, MV3 usa event pages (`background.scripts`), no service worker, así que no hay pérdida funcional frente a MV2; el usuario descartó mantener una variante MV2 paralela.
@@ -93,7 +93,7 @@ Estructura: el código de la extensión vive en `src/` (runtime) y la UI por sup
 | `src/popup/popup.html/.css/.js` | Ruta de la pestaña activa + botones con icono «Buscar en ramas» (`sidebarAction.open()`) y «Ajustes de posición» |
 | `icons/icon.svg`, `icon-48.png`, `icon-96.png` | Iconos de la extensión (SVG fuente + PNG). |
 | `tools/build-locales.mjs`, `tools/build-xpi.mjs` | Genera `src/locales.js` desde `_locales` y empaqueta el XPI en `dist/` (solo `_locales/`, `icons/`, `src/`, `manifest.json`) |
-| `tests/index.test.mjs` | 13 tests `node --test`: normalización, índice, búsqueda + escala 10k, permisos/ausencia de escritura, popup, i18n (paridad, claves usadas, bundle/selector), settings |
+| `tests/index.test.mjs` | 14 tests `node --test`: normalización, índice, búsqueda + escala 10k, permisos/ausencia de escritura, popup, i18n (paridad, claves usadas, bundle/selector), settings, inicialización del content script |
 | `tests/security.test.mjs` | 8 tests de auditoría: allowlist estricta del manifiesto, metadatos AMO (sin `update_url` self-hosted, `data_collection_permissions` explícito), sin egreso de red/APIs sensibles, solo lectura de marcadores, sin `innerHTML`/`outerHTML`/`insertAdjacentHTML` en runtime, sin deps runtime/scripts de install, XPI con archivos esperados, `src/locales.js` sin drift |
 | `.github/workflows/ci.yml` | CI en PR/push: `pnpm install --frozen-lockfile`, `build:locales` limpio, `pnpm test`, `web-ext lint`, `pnpm audit --prod` |
 | `.github/CODEOWNERS`, `.github/pull_request_template.md` | Revisión obligatoria en superficies sensibles y checklist de seguridad para PRs |
@@ -146,13 +146,14 @@ Claves independientes: `bpSidebarView: "tree" | "list"`, `bpLocale: "auto" | "es
 8. **Sidebar**: no repetir la ruta bajo cada marcador (la jerarquía se lee por indentación). Vista Árbol mantiene las raíces reales; `omitRoot` solo afecta a la ruta abreviada de la vista Lista y a la etiqueta flotante. Cuando recibe `SHOW_BRANCH` con `url`, destaca el marcador activo (`.bm-row.is-active`) y lo lleva a la vista al cargar la carpeta destino.
 9. **Restablecer** limpia `bpSettings`, `bpSidebarView` y `bpLocale`.
 10. **Una sola tarjeta por página**: `content.js` guarda `globalThis.__bookmarksPathPloxLoaded` y elimina un `#bookmarks-path-plox-host` previo antes de crear el nuevo. Evita tarjetas duplicadas cuando Firefox reinyecta el content script en pestañas abiertas tras recargar la extensión temporal.
+11. **Inicialización del content script**: `parseSvg` debe declararse antes de construir la tarjeta. La construcción crea iconos inmediatamente; una declaración `const` posterior provoca un `ReferenceError` por la zona temporal muerta y evita que se monte `#bookmarks-path-plox-host`.
 
 ---
 
 ## 5. Pruebas
 
 ```bash
-pnpm test                       # 21 tests (funcionales + auditoría de seguridad), sin dependencias
+pnpm test                       # 22 tests (funcionales + auditoría de seguridad), sin dependencias
 pnpm build:locales              # regenera src/locales.js (debe quedar sin diff)
 pnpm build:xpi                  # empaqueta dist/bookmarks-path-plox-<version>.xpi
 node --check <archivo>.js       # comprobación de sintaxis
