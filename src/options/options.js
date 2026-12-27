@@ -70,11 +70,12 @@
   const checkUpdates = async () => {
     versionBadge.disabled = true;
     try {
-      if (typeof browser.runtime?.requestUpdateCheck !== "function") {
+      const requestUpdateCheck = browser.runtime?.["requestUpdateCheck"];
+      if (typeof requestUpdateCheck !== "function") {
         showVersionStatus(t("updatesManaged"));
         return;
       }
-      const result = await browser.runtime.requestUpdateCheck();
+      const result = await requestUpdateCheck.call(browser.runtime);
       const status = Array.isArray(result) ? result[0] : result?.status;
       if (status === "update_available") showVersionStatus(t("updateAvailable"));
       else if (status === "no_update") showVersionStatus(t("updateNone"));

@@ -6,21 +6,38 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "bookmarks-path-plox@alplox.local",
-      "strict_min_version": "109.0",
-      "update_url": "https://raw.githubusercontent.com/Alplox/Bookmarks-Path-Plox/main/updates.json"
+      "strict_min_version": "112.0",
+      "update_url": "https://raw.githubusercontent.com/Alplox/Bookmarks-Path-Plox/main/updates.json",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
     }
   },
   "description": "__MSG_extDescription__",
-  "permissions": ["bookmarks", "storage"],
-  "host_permissions": ["*://*/*"],
+  "permissions": [
+    "bookmarks",
+    "storage"
+  ],
+  "host_permissions": [
+    "*://*/*"
+  ],
   "background": {
-    "scripts": ["src/background.js"],
+    "scripts": [
+      "src/background.js"
+    ],
     "type": "module"
   },
   "content_scripts": [
     {
-      "matches": ["*://*/*"],
-      "js": ["src/locales.js", "src/i18n.js", "src/settings.js", "src/content.js"],
+      "matches": [
+        "*://*/*"
+      ],
+      "js": [
+        "src/locales.js",
+        "src/i18n.js",
+        "src/settings.js",
+        "src/content.js"
+      ],
       "run_at": "document_start"
     }
   ],
@@ -40,10 +57,14 @@
   },
   "commands": {
     "_execute_sidebar_action": {
-      "suggested_key": { "default": "Ctrl+Shift+Y" }
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y"
+      }
     },
     "BP_REVEAL_PATH": {
-      "suggested_key": { "default": "Alt+Shift+P" },
+      "suggested_key": {
+        "default": "Alt+Shift+P"
+      },
       "description": "__MSG_revealCommand__"
     }
   },

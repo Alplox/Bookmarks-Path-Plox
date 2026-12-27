@@ -74,7 +74,7 @@ Para empaquetarlo como XPI:
 pnpm build:xpi
 ```
 
-Genera `dist/bookmarks-path-plox-<version>.xpi` con solo los archivos de la extensión (sin `tests/`, `tools/`, `package.json`, `pnpm-lock.yaml` ni `.gitignore`). Para AMO, firma el paquete y cambia el `id` de `browser_specific_settings.gecko` por uno propio. Requiere Firefox 109+.
+Genera `dist/bookmarks-path-plox-<version>.xpi` con solo los archivos de la extensión (sin `tests/`, `tools/`, `package.json`, `pnpm-lock.yaml` ni `.gitignore`). Para AMO, firma el paquete y cambia el `id` de `browser_specific_settings.gecko` por uno propio. Requiere Firefox 112+.
 
 ### Actualizaciones (GitHub, fuera de AMO)
 

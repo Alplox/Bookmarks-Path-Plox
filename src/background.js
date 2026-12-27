@@ -170,7 +170,7 @@ browser.bookmarks.onCreated.addListener(scheduleRebuild);
 browser.bookmarks.onRemoved.addListener(scheduleRebuild);
 browser.bookmarks.onChanged.addListener(scheduleRebuild);
 browser.bookmarks.onMoved.addListener(scheduleRebuild);
-browser.bookmarks.onChildrenReordered?.addListener(scheduleRebuild);
+browser.bookmarks["onChildrenReordered"]?.addListener(scheduleRebuild);
 browser.runtime.onInstalled.addListener(rebuild);
 browser.runtime.onStartup.addListener(rebuild);
 

@@ -131,25 +131,12 @@ test("bookmark APIs remain read-only", () => {
   }
 });
 
-test("HTML rendering uses only static SVG constants", () => {
-  const allowed = new Set([
-    "FOLDER_ICON",
-    "GRIP_ICON",
-    "LINK_ICON",
-    "CLOSE_ICON",
-    "COPY_ICON",
-    "CHECK_ICON",
-    "FOLDER_SVG",
-    "COPY_SVG",
-    "CHECK_SVG",
-    "markup",
-  ]);
+test("HTML rendering does not use innerHTML", () => {
   for (const file of srcJsFiles) {
     const code = read(file);
-    for (const match of code.matchAll(/\.innerHTML\s*=\s*([^;\n]+);?/g)) {
-      const rhs = match[1].trim();
-      assert.equal(allowed.has(rhs), true, `${file}: unexpected innerHTML assignment (${rhs})`);
-    }
+    assert.equal(/\.innerHTML\b/.test(code), false, `${file} must not use innerHTML`);
+    assert.equal(/\binsertAdjacentHTML\b/.test(code), false, `${file} must not use insertAdjacentHTML`);
+    assert.equal(/\bouterHTML\b/.test(code), false, `${file} must not use outerHTML`);
   }
 });
 

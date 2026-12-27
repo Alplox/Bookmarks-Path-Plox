@@ -495,11 +495,11 @@
 
   const folderIcon = document.createElement("span");
   folderIcon.className = "bp-icon";
-  folderIcon.innerHTML = FOLDER_ICON;
+  folderIcon.replaceChildren(parseSvg(FOLDER_ICON));
 
   const grip = document.createElement("span");
   grip.className = "bp-grip";
-  grip.innerHTML = GRIP_ICON;
+  grip.replaceChildren(parseSvg(GRIP_ICON));
 
   card.append(rows, folderIcon, grip);
 
@@ -513,14 +513,14 @@
   drawerHead.className = "bp-drawer-head";
   const drawerHeadIcon = document.createElement("span");
   drawerHeadIcon.className = "bp-icon";
-  drawerHeadIcon.innerHTML = FOLDER_ICON;
+  drawerHeadIcon.replaceChildren(parseSvg(FOLDER_ICON));
   const drawerTitle = document.createElement("span");
   drawerTitle.className = "bp-drawer-title";
   const drawerClose = document.createElement("button");
   drawerClose.type = "button";
   drawerClose.className = "bp-drawer-close";
   drawerClose.setAttribute("aria-label", t("drawerClose"));
-  drawerClose.innerHTML = CLOSE_ICON;
+  drawerClose.replaceChildren(parseSvg(CLOSE_ICON));
   drawerHead.append(drawerHeadIcon, drawerTitle, drawerClose);
 
   const drawerCrumb = document.createElement("div");
@@ -685,10 +685,15 @@
     }
   };
 
+  const parseSvg = (markup) => {
+    const doc = new DOMParser().parseFromString(markup, "image/svg+xml");
+    return document.importNode(doc.documentElement, true);
+  };
+
   const createDrawerGlyph = (markup) => {
     const span = document.createElement("span");
     span.className = "bp-icon";
-    span.innerHTML = markup;
+    span.replaceChildren(parseSvg(markup));
     return span;
   };
 
@@ -735,19 +740,19 @@
     copy.className = "bp-drawer-copy";
     copy.setAttribute("aria-label", t("copyLinkOf", label.textContent));
     copy.title = t("copyLink");
-    copy.innerHTML = COPY_ICON;
+    copy.replaceChildren(parseSvg(COPY_ICON));
     copy.addEventListener("click", async (event) => {
       event.stopPropagation();
       if (!(await copyText(item.url || ""))) return;
       copy.classList.add("is-copied");
       copy.title = t("copied");
       copy.setAttribute("aria-label", t("copied"));
-      copy.innerHTML = CHECK_ICON;
+      copy.replaceChildren(parseSvg(CHECK_ICON));
       setTimeout(() => {
         copy.classList.remove("is-copied");
         copy.title = t("copyLink");
         copy.setAttribute("aria-label", t("copyLinkOf", label.textContent));
-        copy.innerHTML = COPY_ICON;
+        copy.replaceChildren(parseSvg(COPY_ICON));
       }, 1200);
     });
 

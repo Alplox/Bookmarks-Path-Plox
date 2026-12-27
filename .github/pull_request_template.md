@@ -8,7 +8,7 @@
 - [ ] No bookmark write APIs (`create/move/update/remove/removeTree`)
 - [ ] No external network calls / telemetry / remote code
 - [ ] No new runtime dependencies and no install scripts
-- [ ] No `innerHTML` with dynamic/user data (static SVG constants only)
+- [ ] No `innerHTML`/`outerHTML`/`insertAdjacentHTML` (DOM APIs only; SVG via DOMParser from static constants)
 - [ ] User-visible strings updated in all `_locales/*/messages.json` when applicable
 - [ ] `pnpm test` passes
 

@@ -13,7 +13,7 @@ Extensión de Firefox **Manifest V3**, **solo lectura**, que muestra la ruta de 
 - **Stack**: JavaScript estándar (ES modules en fondo, scripts clásicos en content/options/sidebar/popup), CSS nativo, sin dependencias runtime.
 - **Gestor**: `pnpm` (`packageManager: pnpm@11.20.0`, `pnpm-lock.yaml`). Comandos: `pnpm install`, `pnpm test` (`node --test "tests/*.test.mjs"`).
 - **Licencia**: `AGPL-3.0-only` (`LICENSE` con texto íntegro).
-- **Versión actual**: `0.1.1` (sincronizada entre `manifest.json` y `package.json`; súbela al hacer cambios visibles para forzar recarga en pruebas temporales).
+- **Versión actual**: `0.1.1` (sincronizada entre `manifest.json`, `package.json` y `updates.json`; súbela al hacer cambios visibles para forzar recarga en pruebas temporales).
 - **ID provisional**: `bookmarks-path-plox@alplox.local` en `browser_specific_settings.gecko` (cambiar antes de publicar en AMO).
 - **Decisión de manifiesto**: **solo MV3**. En Firefox, MV3 usa event pages (`background.scripts`), no service worker, así que no hay pérdida funcional frente a MV2; el usuario descartó mantener una variante MV2 paralela.
 
@@ -29,7 +29,7 @@ Extensión de Firefox **Manifest V3**, **solo lectura**, que muestra la ruta de 
 | Permisos congelados | `permissions: ["bookmarks", "storage"]`, `host_permissions: ["*://*/*"]`. **No añadir** `tabs`, `history`, `menus`, `scripting`, `downloads`, `webRequest`, etc. sin decisión explícita del usuario y actualización de esta guía. La allowlist del manifiesto se valida automáticamente en `tests/security.test.mjs`. |
 | Sin egreso de red / sin código remoto | La extensión no contacta servidores externos ni carga código remoto. La única excepción permitida es `fetch(browser.runtime.getURL(...))` para recursos locales del propio paquete. Prohibido `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`, `eval`/`new Function`, imports remotos y literales `http(s)://` en `src/`. |
 | Sin acciones irreversibles sin fricción | «Restablecer valores predeterminados» usa confirmación en dos pasos (`Restablecer` → `Confirmar/Cancelar`) y también borra `bpSidebarView` y `bpLocale`. |
-| Contenido de usuario | Nunca `innerHTML` con datos de marcadores; usar `textContent`. `innerHTML` solo para constantes SVG estáticas definidas en código (allowlist verificada por `tests/security.test.mjs`). |
+| Contenido de usuario | Nunca `innerHTML`/`outerHTML`/`insertAdjacentHTML` con datos de marcadores ni en runtime. Renderizar con DOM APIs (`textContent`, `createElement`, `replaceChildren`) y SVG parseado con `DOMParser` desde constantes estáticas. Verificado por `tests/security.test.mjs`. |
 
 ### 2.2 Límites reales de Firefox (no intentar esquivarlos)
 
@@ -93,7 +93,7 @@ Estructura: el código de la extensión vive en `src/` (runtime) y la UI por sup
 | `icons/icon.svg`, `icon-48.png`, `icon-96.png` | Iconos de la extensión (SVG fuente + PNG). |
 | `tools/build-locales.mjs`, `tools/build-xpi.mjs` | Genera `src/locales.js` desde `_locales` y empaqueta el XPI en `dist/` (solo `_locales/`, `icons/`, `src/`, `manifest.json`) |
 | `tests/index.test.mjs` | 13 tests `node --test`: normalización, índice, búsqueda + escala 10k, permisos/ausencia de escritura, popup, i18n (paridad, claves usadas, bundle/selector), settings |
-| `tests/security.test.mjs` | 8 tests de auditoría: allowlist estricta del manifiesto, canal de updates fijado al repo, sin egreso de red/APIs sensibles, solo lectura de marcadores, `innerHTML` limitado a constantes SVG estáticas, sin deps runtime/scripts de install, XPI con archivos esperados, `src/locales.js` sin drift |
+| `tests/security.test.mjs` | 8 tests de auditoría: allowlist estricta del manifiesto, canal de updates fijado al repo, sin egreso de red/APIs sensibles, solo lectura de marcadores, sin `innerHTML`/`outerHTML`/`insertAdjacentHTML` en runtime, sin deps runtime/scripts de install, XPI con archivos esperados, `src/locales.js` sin drift |
 | `updates.json` | Manifiesto de actualizaciones de Firefox (`browser_specific_settings.gecko.update_url`) apuntando a releases de este repo |
 | `.github/workflows/ci.yml` | CI en PR/push: `pnpm install --frozen-lockfile`, `build:locales` limpio, `pnpm test`, `web-ext lint`, `pnpm audit --prod` |
 | `.github/workflows/release.yml` | Al pushear tag `v*`: corre tests, construye XPI y lo adjunta al GitHub Release (no firma) |
