@@ -1,0 +1,8 @@
+# Sensitive surfaces require explicit review.
+/manifest.json @Alplox
+/src/background.js @Alplox
+/src/content.js @Alplox
+/package.json @Alplox
+/pnpm-lock.yaml @Alplox
+/.github/ @Alplox
+/tools/ @Alplox

@@ -33,7 +33,7 @@ El panel evita trabajo repetido en cada pulsación:
 
 1. El fondo construye **una sola vez** (y solo cuando cambian los marcadores) un índice plano precalculado con `haystack` en minúsculas por marcador, más un mapa de carpetas y contadores.
 2. Cada tecla solo programa una búsqueda con **debounce de 60 ms**; las respuestas obsoletas se descartan por id.
-3. La búsqueda es un recorrido lineal sobre strings ya preparados (~3 ms sobre 10.000 marcadores, verificado en `npm test`), con **resultado acotado a 150** y sin tocar el DOM.
+3. La búsqueda es un recorrido lineal sobre strings ya preparados (~3 ms sobre 10.000 marcadores, verificado en `pnpm test`), con **resultado acotado a 150** y sin tocar el DOM.
 4. El panel construye el fragmento en memoria y lo inserta de una sola vez (`replaceChildren`), con `content-visibility: auto` en las ramas.
 
 ## Qué NO hace
@@ -115,7 +115,9 @@ pnpm build:locales   # regenera locales.js si cambias _locales
 pnpm test
 ```
 
-Sin dependencias externas: JavaScript estándar y CSS nativo; `pnpm test` ejecuta `node --test tests`.
+Sin dependencias externas: JavaScript estándar y CSS nativo; `pnpm test` ejecuta `node --test tests` (funcionales + auditoría de seguridad: allowlist de permisos/manifiesto, sin egreso de red/código remoto, solo lectura de marcadores, `innerHTML` estático, sin deps runtime).
+
+El workflow `.github/workflows/ci.yml` ejecuta además `pnpm install --frozen-lockfile`, verificación de `src/locales.js`, `web-ext lint` y `pnpm audit --prod` en cada PR/push. Ver `SECURITY.md`.
 
 ## Licencia
 

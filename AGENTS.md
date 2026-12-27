@@ -25,10 +25,11 @@ Extensión de Firefox **Manifest V3**, **solo lectura**, que muestra la ruta de 
 
 | Regla | Detalle |
 | --- | --- |
-| Nunca escribir marcadores | `background.js` solo llama a `browser.bookmarks.getTree()`. **Prohibido** `create`, `move`, `update`, `remove`, `removeTree` en cualquier archivo. El test «el fondo no invoca APIs de escritura» lo verifica. |
-| Permisos congelados | `permissions: ["bookmarks", "storage"]`, `host_permissions: ["*://*/*"]`. **No añadir** `tabs`, `history`, `menus`, `scripting`, `downloads`, `webRequest`, etc. sin decisión explícita del usuario y actualización de esta guía. |
+| Nunca escribir marcadores | `background.js` solo llama a `browser.bookmarks.getTree()`. **Prohibido** `create`, `move`, `update`, `remove`, `removeTree` en cualquier archivo. Los tests (`index` + `security`) lo verifican. |
+| Permisos congelados | `permissions: ["bookmarks", "storage"]`, `host_permissions: ["*://*/*"]`. **No añadir** `tabs`, `history`, `menus`, `scripting`, `downloads`, `webRequest`, etc. sin decisión explícita del usuario y actualización de esta guía. La allowlist del manifiesto se valida automáticamente en `tests/security.test.mjs`. |
+| Sin egreso de red / sin código remoto | La extensión no contacta servidores externos ni carga código remoto. La única excepción permitida es `fetch(browser.runtime.getURL(...))` para recursos locales del propio paquete. Prohibido `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`, `eval`/`new Function`, imports remotos y literales `http(s)://` en `src/`. |
 | Sin acciones irreversibles sin fricción | «Restablecer valores predeterminados» usa confirmación en dos pasos (`Restablecer` → `Confirmar/Cancelar`) y también borra `bpSidebarView` y `bpLocale`. |
-| Contenido de usuario | Nunca `innerHTML` con datos de marcadores; usar `textContent`. `innerHTML` solo para SVG estáticos definidos en código. |
+| Contenido de usuario | Nunca `innerHTML` con datos de marcadores; usar `textContent`. `innerHTML` solo para constantes SVG estáticas definidas en código (allowlist verificada por `tests/security.test.mjs`). |
 
 ### 2.2 Límites reales de Firefox (no intentar esquivarlos)
 
@@ -92,6 +93,10 @@ Estructura: el código de la extensión vive en `src/` (runtime) y la UI por sup
 | `icons/icon.svg`, `icon-48.png`, `icon-96.png` | Iconos de la extensión (SVG fuente + PNG). |
 | `tools/build-locales.mjs`, `tools/build-xpi.mjs` | Genera `src/locales.js` desde `_locales` y empaqueta el XPI en `dist/` (solo `_locales/`, `icons/`, `src/`, `manifest.json`) |
 | `tests/index.test.mjs` | 13 tests `node --test`: normalización, índice, búsqueda + escala 10k, permisos/ausencia de escritura, popup, i18n (paridad, claves usadas, bundle/selector), settings |
+| `tests/security.test.mjs` | 7 tests de auditoría: allowlist estricta del manifiesto, sin egreso de red/APIs sensibles, solo lectura de marcadores, `innerHTML` limitado a constantes SVG estáticas, sin deps runtime/scripts de install, XPI con archivos esperados, `src/locales.js` sin drift |
+| `.github/workflows/ci.yml` | CI en PR/push: `pnpm install --frozen-lockfile`, `build:locales` limpio, `pnpm test`, `web-ext lint`, `pnpm audit --prod` |
+| `.github/CODEOWNERS`, `.github/pull_request_template.md` | Revisión obligatoria en superficies sensibles y checklist de seguridad para PRs |
+| `SECURITY.md` | Política de seguridad: objetivos read-only/transparente, reporte privado de vulnerabilidades y verificaciones |
 | `README.md`, `LICENSE`, `AGENTS.md` | Documentación de usuario, AGPL-3.0-only, esta guía |
 
 ### Settings (`bpSettings` en `storage.local`)
@@ -146,10 +151,13 @@ Claves independientes: `bpSidebarView: "tree" | "list"`, `bpLocale: "auto" | "es
 ## 5. Pruebas
 
 ```bash
-pnpm test                       # 13 tests, sin dependencias
+pnpm test                       # 20 tests (funcionales + auditoría de seguridad), sin dependencias
+pnpm build:locales              # regenera src/locales.js (debe quedar sin diff)
 pnpm build:xpi                  # empaqueta dist/bookmarks-path-plox-<version>.xpi
 node --check <archivo>.js       # comprobación de sintaxis
 ```
+
+**CI (`.github/workflows/ci.yml`):** en PR/push ejecuta `pnpm install --frozen-lockfile`, verifica que `src/locales.js` no tenga drift, corre `pnpm test`, ejecuta `web-ext lint` y `pnpm audit --prod`. Los cambios en superficies sensibles (`manifest.json`, background/content, package/lockfile, workflows/tools) requieren revisión (CODEOWNERS + plantilla de PR).
 
 **Prueba manual en Firefox:** `about:debugging#/runtime/this-firefox` → *Cargar complemento temporalmente* → `manifest.json`. Se descarga al cerrar Firefox. Tras cambios, **Quitar + recargar** (o recargar la extensión) y verificar la versión en *about:debugging* para descartar caché.
 
