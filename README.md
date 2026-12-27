@@ -76,6 +76,12 @@ pnpm build:xpi
 
 Genera `dist/bookmarks-path-plox-<version>.xpi` con solo los archivos de la extensión (sin `tests/`, `tools/`, `package.json`, `pnpm-lock.yaml` ni `.gitignore`). Para AMO, firma el paquete y cambia el `id` de `browser_specific_settings.gecko` por uno propio. Requiere Firefox 109+.
 
+### Actualizaciones (GitHub, fuera de AMO)
+
+El repo incluye `updates.json` y `browser_specific_settings.gecko.update_url` apuntando a este repo, más un workflow `.github/workflows/release.yml` que construye y adjunta el XPI al crear un tag `v*`.
+
+**Importante:** GitHub por sí solo no autoactualiza la extensión. Para que Firefox actualice un XPI instalado fuera de AMO, el XPI debe estar **firmado** y el `updates.json` debe publicar la versión correcta con su `update_link`. La instalación temporal (`about:debugging`) nunca se autoactualiza. Si no se firma/publica con ese flujo, la actualización es manual (descargar el nuevo XPI).
+
 ## Restricciones de Firefox
 
 Firefox bloquea por seguridad la inyección de content scripts en determinados dominios y páginas (`extensions.webextensions.restrictedDomains`), entre ellos `addons.mozilla.org`, `accounts.firefox.com`, `support.mozilla.org` y `sync.services.mozilla.com`, además de páginas internas como `about:addons`, `about:debugging`, la vista de lectura o el visor de PDF. En esas páginas **ninguna extensión** puede mostrar la etiqueta flotante; no es un fallo de permisos de la extensión. El panel lateral de búsqueda y los ajustes siguen funcionando con normalidad.
