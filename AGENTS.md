@@ -13,8 +13,9 @@ Extensión de Firefox **Manifest V3**, **solo lectura**, que muestra la ruta de 
 - **Stack**: JavaScript estándar (ES modules en fondo, scripts clásicos en content/options/sidebar/popup), CSS nativo, sin dependencias runtime.
 - **Gestor**: `pnpm` (`packageManager: pnpm@11.20.0`, `pnpm-lock.yaml`). Comandos: `pnpm install`, `pnpm test` (`node --test "tests/*.test.mjs"`).
 - **Licencia**: `AGPL-3.0-only` (`LICENSE` con texto íntegro).
-- **Versión actual**: `0.1.1` (sincronizada entre `manifest.json`, `package.json` y `updates.json`; súbela al hacer cambios visibles para forzar recarga en pruebas temporales).
-- **ID provisional**: `bookmarks-path-plox@alplox.local` en `browser_specific_settings.gecko` (cambiar antes de publicar en AMO).
+- **Versión actual**: `0.1.1` (sincronizada entre `manifest.json` y `package.json`; súbela al hacer cambios visibles para forzar recarga en pruebas temporales).
+- **ID provisional**: `bookmarks-path-plox@alplox.local` en `browser_specific_settings.gecko` (cambiar antes de publicar en AMO; debe quedar estable al publicarse).
+- **Distribución prevista**: AMO (listada). AMO gestiona firma y actualizaciones; no usar `update_url` self-hosted.
 - **Decisión de manifiesto**: **solo MV3**. En Firefox, MV3 usa event pages (`background.scripts`), no service worker, así que no hay pérdida funcional frente a MV2; el usuario descartó mantener una variante MV2 paralela.
 
 ---
@@ -93,10 +94,8 @@ Estructura: el código de la extensión vive en `src/` (runtime) y la UI por sup
 | `icons/icon.svg`, `icon-48.png`, `icon-96.png` | Iconos de la extensión (SVG fuente + PNG). |
 | `tools/build-locales.mjs`, `tools/build-xpi.mjs` | Genera `src/locales.js` desde `_locales` y empaqueta el XPI en `dist/` (solo `_locales/`, `icons/`, `src/`, `manifest.json`) |
 | `tests/index.test.mjs` | 13 tests `node --test`: normalización, índice, búsqueda + escala 10k, permisos/ausencia de escritura, popup, i18n (paridad, claves usadas, bundle/selector), settings |
-| `tests/security.test.mjs` | 8 tests de auditoría: allowlist estricta del manifiesto, canal de updates fijado al repo, sin egreso de red/APIs sensibles, solo lectura de marcadores, sin `innerHTML`/`outerHTML`/`insertAdjacentHTML` en runtime, sin deps runtime/scripts de install, XPI con archivos esperados, `src/locales.js` sin drift |
-| `updates.json` | Manifiesto de actualizaciones de Firefox (`browser_specific_settings.gecko.update_url`) apuntando a releases de este repo |
+| `tests/security.test.mjs` | 8 tests de auditoría: allowlist estricta del manifiesto, metadatos AMO (sin `update_url` self-hosted, `data_collection_permissions` explícito), sin egreso de red/APIs sensibles, solo lectura de marcadores, sin `innerHTML`/`outerHTML`/`insertAdjacentHTML` en runtime, sin deps runtime/scripts de install, XPI con archivos esperados, `src/locales.js` sin drift |
 | `.github/workflows/ci.yml` | CI en PR/push: `pnpm install --frozen-lockfile`, `build:locales` limpio, `pnpm test`, `web-ext lint`, `pnpm audit --prod` |
-| `.github/workflows/release.yml` | Al pushear tag `v*`: corre tests, construye XPI y lo adjunta al GitHub Release (no firma) |
 | `.github/CODEOWNERS`, `.github/pull_request_template.md` | Revisión obligatoria en superficies sensibles y checklist de seguridad para PRs |
 | `SECURITY.md` | Política de seguridad: objetivos read-only/transparente, reporte privado de vulnerabilidades y verificaciones |
 | `README.md`, `LICENSE`, `AGENTS.md` | Documentación de usuario, AGPL-3.0-only, esta guía |

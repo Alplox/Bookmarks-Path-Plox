@@ -54,25 +54,11 @@ test("manifest keeps a strict permission and surface allowlist", () => {
   ]);
 });
 
-test("update channel is pinned to this repository", () => {
+test("AMO metadata is explicit and self-hosted update URL is absent", () => {
   const gecko = manifest.browser_specific_settings?.gecko;
   assert.equal(gecko?.id, "bookmarks-path-plox@alplox.local");
-  assert.equal(
-    gecko?.update_url,
-    "https://raw.githubusercontent.com/Alplox/Bookmarks-Path-Plox/main/updates.json",
-  );
-
-  const updates = JSON.parse(read("updates.json"));
-  const entry = updates?.addons?.[gecko.id];
-  assert.ok(entry, "updates.json must contain this add-on id");
-  assert.ok(Array.isArray(entry.updates) && entry.updates.length > 0);
-  const latest = entry.updates.at(-1);
-  assert.equal(latest.version, manifest.version);
-  assert.equal(
-    latest.update_link,
-    `https://github.com/Alplox/Bookmarks-Path-Plox/releases/download/v${manifest.version}/bookmarks-path-plox-${manifest.version}.xpi`,
-  );
-  assert.equal(latest.applications?.gecko?.strict_min_version, gecko.strict_min_version);
+  assert.equal(gecko?.update_url, undefined);
+  assert.deepEqual(gecko?.data_collection_permissions, { required: ["none"] });
 });
 
 test("runtime source contains no network egress or remote-code patterns", () => {

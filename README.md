@@ -74,13 +74,7 @@ Para empaquetarlo como XPI:
 pnpm build:xpi
 ```
 
-Genera `dist/bookmarks-path-plox-<version>.xpi` con solo los archivos de la extensión (sin `tests/`, `tools/`, `package.json`, `pnpm-lock.yaml` ni `.gitignore`). Para AMO, firma el paquete y cambia el `id` de `browser_specific_settings.gecko` por uno propio. Requiere Firefox 112+.
-
-### Actualizaciones (GitHub, fuera de AMO)
-
-El repo incluye `updates.json` y `browser_specific_settings.gecko.update_url` apuntando a este repo, más un workflow `.github/workflows/release.yml` que construye y adjunta el XPI al crear un tag `v*`.
-
-**Importante:** GitHub por sí solo no autoactualiza la extensión. Para que Firefox actualice un XPI instalado fuera de AMO, el XPI debe estar **firmado** y el `updates.json` debe publicar la versión correcta con su `update_link`. La instalación temporal (`about:debugging`) nunca se autoactualiza. Si no se firma/publica con ese flujo, la actualización es manual (descargar el nuevo XPI).
+Genera `dist/bookmarks-path-plox-<version>.xpi` con solo los archivos de la extensión (sin `tests/`, `tools/`, `package.json`, `pnpm-lock.yaml` ni `.gitignore`). Para publicarla en AMO (listada), sube ese paquete, revisa/define el `id` final en `browser_specific_settings.gecko` y deja que AMO gestione la firma y las actualizaciones. Requiere Firefox 142+.
 
 ## Restricciones de Firefox
 
@@ -123,7 +117,7 @@ pnpm test
 
 Sin dependencias externas: JavaScript estándar y CSS nativo; `pnpm test` ejecuta `node --test "tests/*.test.mjs"` (funcionales + auditoría de seguridad: allowlist de permisos/manifiesto, sin egreso de red/código remoto, solo lectura de marcadores, `innerHTML` estático, sin deps runtime).
 
-El workflow `.github/workflows/ci.yml` ejecuta además `pnpm install --frozen-lockfile`, verificación de `src/locales.js`, `web-ext lint` y `pnpm audit --prod` en cada PR/push. Ver `SECURITY.md`.
+El workflow `.github/workflows/ci.yml` ejecuta además `pnpm install --frozen-lockfile`, verificación de `src/locales.js`, `web-ext lint --self-hosted` y `pnpm audit --prod` en cada PR/push. Ver `SECURITY.md`.
 
 ## Licencia
 
