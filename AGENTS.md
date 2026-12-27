@@ -11,7 +11,7 @@ Extensión de Firefox **Manifest V3**, **solo lectura**, que muestra la ruta de 
 
 - **Usuario**: prefiere mínimos permisos, cero fricción irreversible y sin cambios al orden por defecto de los marcadores. Toda acción potencialmente destructiva lleva confirmación en dos pasos.
 - **Stack**: JavaScript estándar (ES modules en fondo, scripts clásicos en content/options/sidebar/popup), CSS nativo, sin dependencias runtime.
-- **Gestor**: `pnpm` (`packageManager: pnpm@11.20.0`, `pnpm-lock.yaml`). Comandos: `pnpm install`, `pnpm test` (`node --test tests`).
+- **Gestor**: `pnpm` (`packageManager: pnpm@11.20.0`, `pnpm-lock.yaml`). Comandos: `pnpm install`, `pnpm test` (`node --test "tests/*.test.mjs"`).
 - **Licencia**: `AGPL-3.0-only` (`LICENSE` con texto íntegro).
 - **Versión actual**: `0.1.1` (sincronizada entre `manifest.json` y `package.json`; súbela al hacer cambios visibles para forzar recarga en pruebas temporales).
 - **ID provisional**: `bookmarks-path-plox@alplox.local` en `browser_specific_settings.gecko` (cambiar antes de publicar en AMO).

@@ -115,7 +115,7 @@ pnpm build:locales   # regenera locales.js si cambias _locales
 pnpm test
 ```
 
-Sin dependencias externas: JavaScript estándar y CSS nativo; `pnpm test` ejecuta `node --test tests` (funcionales + auditoría de seguridad: allowlist de permisos/manifiesto, sin egreso de red/código remoto, solo lectura de marcadores, `innerHTML` estático, sin deps runtime).
+Sin dependencias externas: JavaScript estándar y CSS nativo; `pnpm test` ejecuta `node --test "tests/*.test.mjs"` (funcionales + auditoría de seguridad: allowlist de permisos/manifiesto, sin egreso de red/código remoto, solo lectura de marcadores, `innerHTML` estático, sin deps runtime).
 
 El workflow `.github/workflows/ci.yml` ejecuta además `pnpm install --frozen-lockfile`, verificación de `src/locales.js`, `web-ext lint` y `pnpm audit --prod` en cada PR/push. Ver `SECURITY.md`.
 

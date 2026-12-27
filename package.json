@@ -9,6 +9,6 @@
   "scripts": {
     "build:locales": "node tools/build-locales.mjs",
     "build:xpi": "node tools/build-xpi.mjs",
-    "test": "node --test tests"
+    "test": "node --test \"tests/*.test.mjs\""
   }
 }
