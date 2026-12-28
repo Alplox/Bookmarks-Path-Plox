@@ -201,6 +201,15 @@ test("content script declares the SVG parser before constructing the badge", () 
   );
 });
 
+test("content script refreshes after SPA URL changes outside history events", () => {
+  const content = read("src/content.js");
+  assert.ok(content.includes("const URL_POLL_INTERVAL = 250"));
+  assert.ok(content.includes("const checkUrlChange = () =>"));
+  assert.ok(content.includes("url: requestUrl"));
+  assert.ok(content.includes("if (location.href !== requestUrl)"));
+  assert.ok(content.includes("setInterval(checkUrlChange, URL_POLL_INTERVAL)"));
+});
+
 test("popup renders the path as text, not [object Object]", async () => {
   const elements = new Map();
   const makeElement = () => ({

@@ -21,6 +21,7 @@
   const DOCK_TAB_WIDTH = 28;
   const DOCK_TAB_HEIGHT = 68;
   const DRAG_THRESHOLD = 4;
+  const URL_POLL_INTERVAL = 250;
 
   const FOLDER_ICON = `
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -570,6 +571,8 @@
   let currentDrawerFolderId = null;
   let revivedAt = 0;
   let pathRequestId = 0;
+  let lastUrl = location.href;
+  let urlPollTimer = null;
   let frameId = null;
   let pointer = null;
 
@@ -945,18 +948,42 @@
 
   const requestPaths = async (attempt = 0) => {
     const id = ++pathRequestId;
+    const requestUrl = location.href;
+    lastUrl = requestUrl;
     try {
       const response = await browser.runtime.sendMessage({
         type: "GET_PATHS",
-        url: location.href,
+        url: requestUrl,
       });
       if (id !== pathRequestId) return;
+      if (location.href !== requestUrl) {
+        requestPaths();
+        return;
+      }
       if (response?.type === "PATHS") renderPaths(response.paths);
     } catch {
       if (attempt < 1 && id === pathRequestId) {
         setTimeout(() => requestPaths(attempt + 1), 350);
       }
     }
+  };
+
+  // SPA routers can change the page URL in the page world without dispatching
+  // an event visible to this isolated content-script world.
+  const checkUrlChange = () => {
+    const currentUrl = location.href;
+    if (currentUrl === lastUrl) return;
+    lastUrl = currentUrl;
+    requestPaths();
+  };
+  const startUrlPolling = () => {
+    if (urlPollTimer !== null) return;
+    urlPollTimer = setInterval(checkUrlChange, URL_POLL_INTERVAL);
+  };
+  const stopUrlPolling = () => {
+    if (urlPollTimer === null) return;
+    clearInterval(urlPollTimer);
+    urlPollTimer = null;
   };
 
   const setFaded = (faded) => {
@@ -1283,15 +1310,22 @@
   });
 
   window.addEventListener("resize", schedulePosition, { passive: true });
-  window.addEventListener("pageshow", () => requestPaths());
+  window.addEventListener("pageshow", () => {
+    startUrlPolling();
+    requestPaths();
+  });
   window.addEventListener("popstate", () => requestPaths());
   window.addEventListener("hashchange", () => requestPaths());
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
+      startUrlPolling();
       requestPaths();
       wake();
+    } else {
+      stopUrlPolling();
     }
   });
+  window.addEventListener("pagehide", stopUrlPolling);
 
   for (const method of ["pushState", "replaceState"]) {
     const original = history[method];
@@ -1309,5 +1343,6 @@
       applySettingsUI();
     })
     .catch(console.error);
+  startUrlPolling();
   requestPaths();
 })();

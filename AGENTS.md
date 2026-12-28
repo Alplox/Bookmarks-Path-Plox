@@ -13,7 +13,7 @@ Extensión de Firefox **Manifest V3**, **solo lectura**, que muestra la ruta de 
 - **Stack**: JavaScript estándar (ES modules en fondo, scripts clásicos en content/options/sidebar/popup), CSS nativo, sin dependencias runtime.
 - **Gestor**: `pnpm` (`packageManager: pnpm@11.20.0`, `pnpm-lock.yaml`). Comandos: `pnpm install`, `pnpm test` (`node --test "tests/*.test.mjs"`).
 - **Licencia**: `AGPL-3.0-only` (`LICENSE` con texto íntegro).
-- **Versión actual**: `0.1.2` (sincronizada entre `manifest.json` y `package.json`; súbela al hacer cambios visibles para forzar recarga en pruebas temporales).
+- **Versión actual**: `0.1.3` (sincronizada entre `manifest.json` y `package.json`; súbela al hacer cambios visibles para forzar recarga en pruebas temporales).
 - **ID provisional**: `bookmarks-path-plox@alplox.local` en `browser_specific_settings.gecko` (cambiar antes de publicar en AMO; debe quedar estable al publicarse).
 - **Distribución prevista**: AMO (listada). AMO gestiona firma y actualizaciones; no usar `update_url` self-hosted.
 - **Decisión de manifiesto**: **solo MV3**. En Firefox, MV3 usa event pages (`background.scripts`), no service worker, así que no hay pérdida funcional frente a MV2; el usuario descartó mantener una variante MV2 paralela.
@@ -87,7 +87,7 @@ Estructura: el código de la extensión vive en `src/` (runtime) y la UI por sup
 | `src/bookmark-index.js` | Módulo puro: `normalizeUrl`, `buildPathIndex`, `buildBookmarkIndex`, `folderChain`, `searchRecords`, `findPaths`, `SEPARATOR = " › "`, `ROOT_FALLBACK_LABELS` |
 | `src/background.js` | Índice en memoria, carga bundles de locale por `fetch`, respeta `bpLocale`, `rebuild()` debounced 120 ms ante eventos `bookmarks.on*` y cambio de idioma, `broadcast()` a tabs + extension pages, handlers de mensajes, `commands.onCommand` |
 | `src/settings.js` | Script clásico compartido (`globalThis.BookmarkPathSettings`): `STORAGE_KEY`, `PATH_SEPARATOR`, `DEFAULT_SETTINGS`, `PRESETS` (9 anclas con `labelKey`), `clamp`, `sanitizeSettings`, `loadSettings`, `coordinatesFor`, `formatPath`, `presetLabel` |
-| `src/content.js` | Etiqueta + panel de rama + barra de reactivación, todo en Shadow DOM abierto. Estado: `settings`, `settingsTouched`, `currentPaths`, `collapsed`, `dockPinned`, `hideTimer`, `hoveredOrFocused`, `drawerOpen`, `currentDrawerFolderId`, `revivedAt`, `pointer`. Funciones clave: `applyPosition`, `renderPaths`, `createPathSpan`, `openFolder`, `loadDrawerFolder`, `createDrawerBookmarkRow`, `copyText`, `armHideTimer`, `wake`, `syncHoverFocus`, `setFaded`/`positionRevive`, `applySettingsUI` |
+| `src/content.js` | Etiqueta + panel de rama + barra de reactivación, todo en Shadow DOM abierto. Estado: `settings`, `settingsTouched`, `currentPaths`, `collapsed`, `dockPinned`, `hideTimer`, `hoveredOrFocused`, `drawerOpen`, `currentDrawerFolderId`, `revivedAt`, `pathRequestId`, `lastUrl`, `urlPollTimer`, `frameId`, `pointer`. Funciones clave: `applyPosition`, `renderPaths`, `createPathSpan`, `openFolder`, `loadDrawerFolder`, `createDrawerBookmarkRow`, `copyText`, `requestPaths`, `checkUrlChange`, `armHideTimer`, `wake`, `syncHoverFocus`, `setFaded`/`positionRevive`, `applySettingsUI` |
 | `src/options/options.html/.css/.js` | Ajustes: selector de idioma, 3×3 preajustes + margen + vista previa, `pathMode`, `omitRoot`, `autoHide` + delay, `docked`, restablecimiento con confirmación, bloque de permisos/solo lectura, pill de versión (clic = comprobación de actualizaciones best-effort), enlace al repositorio |
 | `src/sidebar/sidebar.html/.css/.js` | Panel lateral: buscador, selector `Árbol / Lista` (`bpSidebarView`), árbol con tope de profundidad, vista Lista plana con ruta abreviada, `SHOW_BRANCH`, marcadores como `<a>` nativos + botón de copia |
 | `src/popup/popup.html/.css/.js` | Ruta de la pestaña activa + botones con icono «Buscar en ramas» (`sidebarAction.open()`) y «Ajustes de posición» |
@@ -147,13 +147,14 @@ Claves independientes: `bpSidebarView: "tree" | "list"`, `bpLocale: "auto" | "es
 9. **Restablecer** limpia `bpSettings`, `bpSidebarView` y `bpLocale`.
 10. **Una sola tarjeta por página**: `content.js` guarda `globalThis.__bookmarksPathPloxLoaded` y elimina un `#bookmarks-path-plox-host` previo antes de crear el nuevo. Evita tarjetas duplicadas cuando Firefox reinyecta el content script en pestañas abiertas tras recargar la extensión temporal.
 11. **Inicialización del content script**: `parseSvg` debe declararse antes de construir la tarjeta. La construcción crea iconos inmediatamente; una declaración `const` posterior provoca un `ReferenceError` por la zona temporal muerta y evita que se monte `#bookmarks-path-plox-host`.
+12. **Navegación SPA**: algunas páginas (por ejemplo, YouTube) cambian `location.href` desde el contexto aislado de la página sin emitir un evento de historial observable para el content script. `content.js` conserva `lastUrl`, comprueba el URL cada 250 ms mientras la página está visible y descarta respuestas cuyo URL ya cambió antes de renderizarlas, para que una tarjeta no conserve la ruta de la página anterior.
 
 ---
 
 ## 5. Pruebas
 
 ```bash
-pnpm test                       # 22 tests (funcionales + auditoría de seguridad), sin dependencias
+pnpm test                       # 23 tests (funcionales + auditoría de seguridad), sin dependencias
 pnpm build:locales              # regenera src/locales.js (debe quedar sin diff)
 pnpm build:xpi                  # empaqueta dist/bookmarks-path-plox-<version>.xpi
 node --check <archivo>.js       # comprobación de sintaxis
