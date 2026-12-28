@@ -210,6 +210,64 @@ test("content script refreshes after SPA URL changes outside history events", ()
   assert.ok(content.includes("setInterval(checkUrlChange, URL_POLL_INTERVAL)"));
 });
 
+test("i18n remains singleton and releases locale listeners", async () => {
+  const code = read("src/i18n.js");
+  const storageListeners = [];
+  const fakeDocument = {
+    documentElement: { lang: "" },
+    querySelectorAll: () => [],
+  };
+  const fakeBrowser = {
+    i18n: { getUILanguage: () => "en-US" },
+    storage: {
+      onChanged: {
+        addListener: (listener) => storageListeners.push(listener),
+        removeListener: (listener) => {
+          const index = storageListeners.indexOf(listener);
+          if (index >= 0) storageListeners.splice(index, 1);
+        },
+      },
+      local: {
+        async get() { return {}; },
+        async set() {},
+      },
+    },
+  };
+  const sandbox = { BookmarkPathLocales: { es: {}, en: {} } };
+  const load = () =>
+    new Function("globalThis", "browser", "document", code)(
+      sandbox,
+      fakeBrowser,
+      fakeDocument,
+    );
+
+  load();
+  const first = sandbox.BookmarkPathI18n;
+  let calls = 0;
+  const unsubscribe = first.onChange(() => { calls += 1; });
+  load();
+  assert.strictEqual(sandbox.BookmarkPathI18n, first);
+  assert.equal(storageListeners.length, 1);
+
+  storageListeners[0]({ bpLocale: { newValue: undefined } }, "local");
+  assert.equal(first.getLocale(), "auto");
+  unsubscribe();
+  storageListeners[0]({ bpLocale: { newValue: "en" } }, "local");
+  assert.equal(calls, 1);
+
+  first.dispose();
+  assert.equal(storageListeners.length, 0);
+});
+
+test("sidebar clears folder cache when rebuilding the root tree", () => {
+  const sidebar = read("src/sidebar/sidebar.js");
+  const renderRootsStart = sidebar.indexOf("const renderRoots = async");
+  const renderRootsEnd = sidebar.indexOf("const showBranch = async", renderRootsStart);
+  const renderRoots = sidebar.slice(renderRootsStart, renderRootsEnd);
+  assert.ok(renderRoots.includes("loadedFolders.clear()"));
+  assert.ok(sidebar.includes("loadedFolders.delete(folderId)"));
+});
+
 test("popup renders the path as text, not [object Object]", async () => {
   const elements = new Map();
   const makeElement = () => ({

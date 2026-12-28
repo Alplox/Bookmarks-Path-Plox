@@ -2,10 +2,14 @@
 (() => {
   "use strict";
 
+  // Content scripts can be reinjected into an existing document after a temporary reload.
+  if (globalThis.BookmarkPathI18n) return;
+
   const LOCALE_KEY = "bpLocale";
   const bundles = globalThis.BookmarkPathLocales ?? {};
   const listeners = [];
   let currentLocale = "auto";
+  let disposed = false;
 
   const autoLocale = () => {
     const ui = globalThis.browser?.i18n?.getUILanguage?.()?.toLowerCase() ?? "es";
@@ -41,6 +45,7 @@
   };
 
   const sync = () => {
+    if (disposed) return;
     document.documentElement.lang = effectiveLocale();
     apply();
     for (const listener of listeners) listener();
@@ -54,7 +59,27 @@
 
   const getLocale = () => currentLocale;
 
-  const onChange = (listener) => listeners.push(listener);
+  const onChange = (listener) => {
+    if (disposed) return () => {};
+    listeners.push(listener);
+    return () => {
+      const index = listeners.indexOf(listener);
+      if (index >= 0) listeners.splice(index, 1);
+    };
+  };
+
+  const handleStorageChanged = (changes, area) => {
+    if (area !== "local" || !changes[LOCALE_KEY]) return;
+    currentLocale = changes[LOCALE_KEY].newValue ?? "auto";
+    sync();
+  };
+
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    browser.storage.onChanged?.removeListener?.(handleStorageChanged);
+    listeners.length = 0;
+  };
 
   globalThis.BookmarkPathI18n = Object.freeze({
     LOCALE_KEY,
@@ -64,13 +89,10 @@
     setLocale,
     getLocale,
     onChange,
+    dispose,
   });
 
-  browser.storage.onChanged?.addListener((changes, area) => {
-    if (area !== "local" || !changes[LOCALE_KEY]) return;
-    currentLocale = changes[LOCALE_KEY].newValue;
-    sync();
-  });
+  browser.storage.onChanged?.addListener(handleStorageChanged);
 
   browser.storage.local
     .get(LOCALE_KEY)

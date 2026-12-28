@@ -13,7 +13,7 @@ Extensión de Firefox **Manifest V3**, **solo lectura**, que muestra la ruta de 
 - **Stack**: JavaScript estándar (ES modules en fondo, scripts clásicos en content/options/sidebar/popup), CSS nativo, sin dependencias runtime.
 - **Gestor**: `pnpm` (`packageManager: pnpm@11.20.0`, `pnpm-lock.yaml`). Comandos: `pnpm install`, `pnpm test` (`node --test "tests/*.test.mjs"`).
 - **Licencia**: `AGPL-3.0-only` (`LICENSE` con texto íntegro).
-- **Versión actual**: `0.1.3` (sincronizada entre `manifest.json` y `package.json`; súbela al hacer cambios visibles para forzar recarga en pruebas temporales).
+- **Versión actual**: `0.1.4` (sincronizada entre `manifest.json` y `package.json`; súbela al hacer cambios visibles para forzar recarga en pruebas temporales).
 - **ID provisional**: `bookmarks-path-plox@alplox.local` en `browser_specific_settings.gecko` (cambiar antes de publicar en AMO; debe quedar estable al publicarse).
 - **Distribución prevista**: AMO (listada). AMO gestiona firma y actualizaciones; no usar `update_url` self-hosted.
 - **Decisión de manifiesto**: **solo MV3**. En Firefox, MV3 usa event pages (`background.scripts`), no service worker, así que no hay pérdida funcional frente a MV2; el usuario descartó mantener una variante MV2 paralela.
@@ -83,7 +83,7 @@ Estructura: el código de la extensión vive en `src/` (runtime) y la UI por sup
 | `manifest.json` | MV3, `default_locale: "es"` con `__MSG_*__`, permisos mínimos, `background` (module), `content_scripts` (`src/locales.js` → `src/i18n.js` → `src/settings.js` → `src/content.js`, `document_start`), `action` popup, `sidebar_action`, `options_ui`, comandos `_execute_sidebar_action` (`Ctrl+Shift+Y`) y `BP_REVEAL_PATH` (`Alt+Shift+P`) |
 | `_locales/es/`, `_locales/en/` | `messages.json` con todas las cadenas visibles y de accesibilidad |
 | `src/locales.js` | Bundle generado por `tools/build-locales.mjs` desde `_locales`; lo cargan content scripts y páginas. No editar a mano. |
-| `src/i18n.js` | Helper clásico `BookmarkPathI18n`: `t()`, `apply()` para `data-i18n*`, selector `bpLocale` (`auto`/`es`/`en`), sincronización por `storage.onChanged` |
+| `src/i18n.js` | Helper clásico singleton `BookmarkPathI18n`: `t()`, `apply()` para `data-i18n*`, selector `bpLocale` (`auto`/`es`/`en`), sincronización liberable por `storage.onChanged`, `onChange()` con `unsubscribe` |
 | `src/bookmark-index.js` | Módulo puro: `normalizeUrl`, `buildPathIndex`, `buildBookmarkIndex`, `folderChain`, `searchRecords`, `findPaths`, `SEPARATOR = " › "`, `ROOT_FALLBACK_LABELS` |
 | `src/background.js` | Índice en memoria, carga bundles de locale por `fetch`, respeta `bpLocale`, `rebuild()` debounced 120 ms ante eventos `bookmarks.on*` y cambio de idioma, `broadcast()` a tabs + extension pages, handlers de mensajes, `commands.onCommand` |
 | `src/settings.js` | Script clásico compartido (`globalThis.BookmarkPathSettings`): `STORAGE_KEY`, `PATH_SEPARATOR`, `DEFAULT_SETTINGS`, `PRESETS` (9 anclas con `labelKey`), `clamp`, `sanitizeSettings`, `loadSettings`, `coordinatesFor`, `formatPath`, `presetLabel` |
@@ -93,7 +93,7 @@ Estructura: el código de la extensión vive en `src/` (runtime) y la UI por sup
 | `src/popup/popup.html/.css/.js` | Ruta de la pestaña activa + botones con icono «Buscar en ramas» (`sidebarAction.open()`) y «Ajustes de posición» |
 | `icons/icon.svg`, `icon-48.png`, `icon-96.png` | Iconos de la extensión (SVG fuente + PNG). |
 | `tools/build-locales.mjs`, `tools/build-xpi.mjs` | Genera `src/locales.js` desde `_locales` y empaqueta el XPI en `dist/` (solo `_locales/`, `icons/`, `src/`, `manifest.json`) |
-| `tests/index.test.mjs` | 14 tests `node --test`: normalización, índice, búsqueda + escala 10k, permisos/ausencia de escritura, popup, i18n (paridad, claves usadas, bundle/selector), settings, inicialización del content script |
+| `tests/index.test.mjs` | 17 tests `node --test`: normalización, índice, búsqueda + escala 10k, permisos/ausencia de escritura, popup, i18n (paridad, claves usadas, bundle/selector, ciclo de vida), settings, inicialización del content script, navegación SPA y caché del sidebar |
 | `tests/security.test.mjs` | 8 tests de auditoría: allowlist estricta del manifiesto, metadatos AMO (sin `update_url` self-hosted, `data_collection_permissions` explícito), sin egreso de red/APIs sensibles, solo lectura de marcadores, sin `innerHTML`/`outerHTML`/`insertAdjacentHTML` en runtime, sin deps runtime/scripts de install, XPI con archivos esperados, `src/locales.js` sin drift |
 | `.github/workflows/ci.yml` | CI en PR/push: `pnpm install --frozen-lockfile`, `build:locales` limpio, `pnpm test`, `web-ext lint`, `pnpm audit --prod` |
 | `.github/CODEOWNERS`, `.github/pull_request_template.md` | Revisión obligatoria en superficies sensibles y checklist de seguridad para PRs |
@@ -148,13 +148,15 @@ Claves independientes: `bpSidebarView: "tree" | "list"`, `bpLocale: "auto" | "es
 10. **Una sola tarjeta por página**: `content.js` guarda `globalThis.__bookmarksPathPloxLoaded` y elimina un `#bookmarks-path-plox-host` previo antes de crear el nuevo. Evita tarjetas duplicadas cuando Firefox reinyecta el content script en pestañas abiertas tras recargar la extensión temporal.
 11. **Inicialización del content script**: `parseSvg` debe declararse antes de construir la tarjeta. La construcción crea iconos inmediatamente; una declaración `const` posterior provoca un `ReferenceError` por la zona temporal muerta y evita que se monte `#bookmarks-path-plox-host`.
 12. **Navegación SPA**: algunas páginas (por ejemplo, YouTube) cambian `location.href` desde el contexto aislado de la página sin emitir un evento de historial observable para el content script. `content.js` conserva `lastUrl`, comprueba el URL cada 250 ms mientras la página está visible y descarta respuestas cuyo URL ya cambió antes de renderizarlas, para que una tarjeta no conserve la ruta de la página anterior.
+13. **Ciclo de vida de i18n**: `i18n.js` es singleton por documento para que una reinyección no acumule listeners de `storage.onChanged`; `onChange()` devuelve un `unsubscribe` y al borrar `bpLocale` vuelve explícitamente a `"auto"`.
+14. **Caché del árbol lateral**: `loadedFolders` solo es válida para el árbol DOM actual; `renderRoots()` la limpia al reconstruir raíces y un `GET_FOLDER` sin respuesta elimina el ID para permitir reintentar.
 
 ---
 
 ## 5. Pruebas
 
 ```bash
-pnpm test                       # 23 tests (funcionales + auditoría de seguridad), sin dependencias
+pnpm test                       # 25 tests (funcionales + auditoría de seguridad), sin dependencias
 pnpm build:locales              # regenera src/locales.js (debe quedar sin diff)
 pnpm build:xpi                  # empaqueta dist/bookmarks-path-plox-<version>.xpi
 node --check <archivo>.js       # comprobación de sintaxis

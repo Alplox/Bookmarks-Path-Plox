@@ -263,7 +263,10 @@
         id: folderId,
       });
       const folder = response?.folder;
-      if (!folder) return;
+      if (!folder) {
+        loadedFolders.delete(folderId);
+        return;
+      }
       const fragment = document.createDocumentFragment();
       const toOpen = [];
       let toScroll = null;
@@ -310,6 +313,7 @@
   const renderRoots = async (id, openRootId = null) => {
     const response = await browser.runtime.sendMessage({ type: "GET_ROOTS" });
     if (id !== requestId) return;
+    loadedFolders.clear();
     const roots = response?.roots ?? [];
     const total = roots.reduce((sum, root) => sum + root.totalCount, 0);
     statusEl.textContent = t("statusRoots", total, roots.length);
