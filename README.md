@@ -65,6 +65,10 @@ Para añadir otro idioma: crea `_locales/<codigo>/messages.json` copiando las cl
 
 ## Instalación en Firefox
 
+La extensión ya está aprobada y publicada en AMO: [instalar Bookmarks Path Plox desde Firefox Add-ons](https://addons.mozilla.org/es-ES/firefox/addon/bookmarks-path-plox/).
+
+Para cargar una copia temporal durante el desarrollo:
+
 1. Abre `about:debugging#/runtime/this-firefox`.
 2. Pulsa **Cargar complemento temporalmente** y selecciona `manifest.json`.
 
@@ -74,7 +78,7 @@ Para empaquetarlo como XPI:
 pnpm build:xpi
 ```
 
-Genera `dist/bookmarks-path-plox-<version>.xpi` con solo los archivos de la extensión (sin `tests/`, `tools/`, `package.json`, `pnpm-lock.yaml` ni `.gitignore`). Para publicarla en AMO (listada), sube ese paquete, revisa/define el `id` final en `browser_specific_settings.gecko` y deja que AMO gestione la firma y las actualizaciones. Requiere Firefox 142+.
+Genera `dist/bookmarks-path-plox-<version>.xpi` con solo los archivos de la extensión (sin `tests/`, `tools/`, `package.json`, `pnpm-lock.yaml` ni `.gitignore`). AMO gestiona la firma y las actualizaciones de la publicación oficial. Requiere Firefox 142+.
 
 ## Restricciones de Firefox
 

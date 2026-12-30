@@ -14,8 +14,8 @@ Extensión de Firefox **Manifest V3**, **solo lectura**, que muestra la ruta de 
 - **Gestor**: `pnpm` (`packageManager: pnpm@11.20.0`, `pnpm-lock.yaml`). Comandos: `pnpm install`, `pnpm test` (`node --test "tests/*.test.mjs"`).
 - **Licencia**: `AGPL-3.0-only` (`LICENSE` con texto íntegro).
 - **Versión actual**: `0.1.4` (sincronizada entre `manifest.json` y `package.json`; súbela al hacer cambios visibles para forzar recarga en pruebas temporales).
-- **ID provisional**: `bookmarks-path-plox@alplox.local` en `browser_specific_settings.gecko` (cambiar antes de publicar en AMO; debe quedar estable al publicarse).
-- **Distribución prevista**: AMO (listada). AMO gestiona firma y actualizaciones; no usar `update_url` self-hosted.
+- **ID publicado**: `bookmarks-path-plox@alplox.local` en `browser_specific_settings.gecko`; debe mantenerse estable.
+- **Distribución**: extensión aprobada y listada en AMO en https://addons.mozilla.org/es-ES/firefox/addon/bookmarks-path-plox/. AMO gestiona firma y actualizaciones; no usar `update_url` self-hosted.
 - **Decisión de manifiesto**: **solo MV3**. En Firefox, MV3 usa event pages (`background.scripts`), no service worker, así que no hay pérdida funcional frente a MV2; el usuario descartó mantener una variante MV2 paralela.
 
 ---
